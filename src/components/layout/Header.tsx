@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, ShoppingBag, X, ArrowUpRight } from "lucide-react";
 import { Logo } from "../common/Logo";
@@ -39,16 +39,17 @@ export const Header = () => {
   }, [mobileOpen]);
 
   return (
+    <>
     <header
       className={cn(
-        "sticky top-0 z-50 transition-all duration-300",
-        scrolled
+        "fixed left-0 right-0 top-0 z-[100] w-full pt-[env(safe-area-inset-top)] transition-all duration-300",
+        scrolled || mobileOpen
           ? "border-b border-white/8 bg-[#050506]/85 backdrop-blur-xl"
           : "border-b border-transparent bg-transparent"
       )}
     >
       <Container>
-        <div className="flex h-[72px] items-center justify-between gap-4">
+        <div className="flex h-[72px] min-h-[72px] items-center justify-between gap-4">
           <Logo showTagline />
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
@@ -101,8 +102,10 @@ export const Header = () => {
         </div>
       </Container>
 
+    </header>
+
       {mobileOpen && (
-        <div className="fixed inset-0 top-[72px] z-40 lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 top-[calc(72px+env(safe-area-inset-top))] z-[99] lg:hidden">
           <button
             type="button"
             aria-label="Close menu"
@@ -155,7 +158,7 @@ export const Header = () => {
           </nav>
         </div>
       )}
-    </header>
+    </>
   );
 };
 
@@ -260,7 +263,7 @@ export const Footer = () => {
 export const Layout = ({ children }: { children: React.ReactNode }) => (
   <div className="flex min-h-screen flex-col">
     <Header />
-    <main className="flex-1">{children}</main>
+    <main className="flex-1 pt-[72px]">{children}</main>
     <Footer />
   </div>
 );
