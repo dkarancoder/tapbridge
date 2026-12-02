@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import { ToastProvider } from "./context/ToastContext";
@@ -70,35 +69,15 @@ const AppRoutes = () => {
 };
 
 export default function App() {
-  const [showSplash, setShowSplash] = useState(true);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setShowSplash(false);
-    }, 1600);
-
-    return () => window.clearTimeout(timer);
-  }, []);
-
+  // The branded splash screen lives in index.html so it shows instantly,
+  // before React even loads. (See #splash in index.html.)
   return (
-    <>
-      {showSplash && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#050506]">
-          <img
-            src="/images/logo.png"
-            alt="TapBridge"
-            className="h-32 w-32 object-contain animate-pulse"
-          />
-        </div>
-      )}
-
-      <BrowserRouter>
-        <ToastProvider>
-          <CartProvider>
-            <AppRoutes />
-          </CartProvider>
-        </ToastProvider>
-      </BrowserRouter>
-    </>
+    <BrowserRouter>
+      <ToastProvider>
+        <CartProvider>
+          <AppRoutes />
+        </CartProvider>
+      </ToastProvider>
+    </BrowserRouter>
   );
 }

@@ -22,8 +22,125 @@
       rel="stylesheet"
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <link rel="preload" as="image" href="/images/logo-splash.webp" />
+    <style>
+      /* ===== TapBridge splash screen ===== */
+      html.sp-lock, html.sp-lock body { overflow: hidden; }
+      #splash {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: clamp(18px, 4vh, 32px);
+        background: #050506; overflow: hidden;
+        padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+        transition: opacity .7s ease, transform .7s cubic-bezier(.22,1,.36,1), filter .7s ease, visibility 0s linear .7s;
+      }
+      #splash.sp-hide { opacity: 0; transform: scale(1.06); filter: blur(8px); visibility: hidden; pointer-events: none; }
+
+      #splash .sp-grid {
+        position: absolute; inset: -56px;
+        background-image:
+          linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+        background-size: 56px 56px;
+        -webkit-mask-image: radial-gradient(ellipse 65% 55% at 50% 45%, #000, transparent);
+                mask-image: radial-gradient(ellipse 65% 55% at 50% 45%, #000, transparent);
+        animation: sp-grid 6s linear infinite;
+      }
+      #splash .sp-glow {
+        position: absolute; left: 50%; top: 44%; width: min(120vw, 760px); aspect-ratio: 1;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(circle, rgba(255,255,255,.13), rgba(255,255,255,.03) 38%, transparent 62%);
+        animation: sp-breathe 3.2s ease-in-out infinite;
+      }
+
+      /* stage: deliberately NOT a stacking context so the logo can blend with the page */
+      #splash .sp-stage { position: relative; width: min(88vw, 560px); }
+      #splash .sp-ring {
+        position: absolute; left: 50%; top: 39%; width: 34%; aspect-ratio: 1;
+        border-radius: 50%; border: 1px solid rgba(255,255,255,.28);
+        transform: translate(-50%, -50%) scale(.25); opacity: 0;
+        animation: sp-ring 2.7s cubic-bezier(.2,.6,.3,1) infinite;
+      }
+      #splash .sp-ring:nth-child(2) { animation-delay: .9s; }
+      #splash .sp-ring:nth-child(3) { animation-delay: 1.8s; }
+
+      #splash .sp-logo {
+        position: relative; isolation: isolate; mix-blend-mode: lighten;
+        animation: sp-logo-in 1.2s cubic-bezier(.22,1,.36,1) both, sp-float 4s ease-in-out 1.2s infinite;
+      }
+      #splash .sp-logo img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+      #splash .sp-shine {
+        position: absolute; inset: 0; mix-blend-mode: overlay;
+        background: linear-gradient(110deg, transparent 43%, rgba(255,255,255,.95) 50%, transparent 57%);
+        background-size: 300% 100%; background-position: 100% 0;
+        animation: sp-shine 2.2s cubic-bezier(.4,0,.2,1) .9s infinite;
+      }
+
+      #splash .sp-bottom { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+      #splash .sp-bar { width: min(200px, 48vw); height: 2px; border-radius: 2px; background: rgba(255,255,255,.1); overflow: hidden; }
+      #splash .sp-bar i {
+        display: block; height: 100%; transform-origin: left; transform: scaleX(0);
+        background: linear-gradient(90deg, #6b6b73, #f5f5f6, #b9b9c0);
+        animation: sp-bar 2.2s cubic-bezier(.25,.7,.3,1) .2s forwards;
+      }
+      #splash.sp-hide .sp-bar i { animation: none; transform: scaleX(1); }
+      #splash .sp-tag {
+        margin: 0; font: 500 11px/1 Inter, system-ui, sans-serif; text-transform: uppercase; color: #8b8b93;
+        letter-spacing: .6em; opacity: 0; padding-left: .6em;
+        animation: sp-tag 1.4s cubic-bezier(.22,1,.36,1) .7s forwards;
+      }
+
+      @keyframes sp-logo-in { from { opacity: 0; transform: scale(.82) translateY(14px); filter: blur(16px); } to { opacity: 1; transform: none; filter: blur(0); } }
+      @keyframes sp-float   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes sp-ring    { 0% { transform: translate(-50%,-50%) scale(.25); opacity: 0; } 15% { opacity: .7; } 100% { transform: translate(-50%,-50%) scale(3.4); opacity: 0; } }
+      @keyframes sp-shine   { 0% { background-position: 100% 0; } 55%,100% { background-position: 0% 0; } }
+      @keyframes sp-breathe { 0%,100% { opacity: .65; transform: translate(-50%,-50%) scale(.95); } 50% { opacity: 1; transform: translate(-50%,-50%) scale(1.05); } }
+      @keyframes sp-grid    { to { transform: translate(56px, 56px); } }
+      @keyframes sp-bar     { to { transform: scaleX(.92); } }
+      @keyframes sp-tag     { to { opacity: 1; letter-spacing: .3em; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        #splash .sp-ring, #splash .sp-shine, #splash .sp-grid, #splash .sp-glow { animation: none; }
+        #splash .sp-ring { display: none; }
+        #splash .sp-logo { animation: sp-logo-in .6s ease both; }
+      }
+    </style>
+    <script>document.documentElement.classList.add("sp-lock");</script>
   </head>
   <body>
+    <div id="splash" role="status" aria-live="polite" aria-label="Loading TapBridge">
+      <div class="sp-grid"></div>
+      <div class="sp-glow"></div>
+      <div class="sp-stage">
+        <span class="sp-ring"></span><span class="sp-ring"></span><span class="sp-ring"></span>
+        <div class="sp-logo">
+          <img src="/images/logo-splash.webp" width="960" height="750" alt="TapBridge" decoding="async" fetchpriority="high" />
+          <span class="sp-shine"></span>
+        </div>
+      </div>
+      <div class="sp-bottom">
+        <div class="sp-bar"><i></i></div>
+        <p class="sp-tag">Connect. Tap. Review.</p>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var MIN_MS = 2400, MAX_MS = 7000, done = false;
+        function hide() {
+          if (done) return; done = true;
+          var el = document.getElementById("splash");
+          document.documentElement.classList.remove("sp-lock");
+          if (!el) return;
+          el.classList.add("sp-hide");
+          setTimeout(function () { el.remove(); }, 800);
+        }
+        function ready() { setTimeout(hide, Math.max(0, MIN_MS - performance.now())); }
+        if (document.readyState === "complete") ready();
+        else window.addEventListener("load", ready, { once: true });
+        setTimeout(hide, MAX_MS); /* safety: never get stuck */
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
